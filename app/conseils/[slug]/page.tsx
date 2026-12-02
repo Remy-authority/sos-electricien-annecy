@@ -239,7 +239,7 @@ function ArticleNouveauFormat({ article }: { article: Article }) {
       />
 
       <article className="container-site py-12 md:py-16">
-        <div className="prose-content article-prose mx-auto max-w-3xl [&>h2:first-child]:mt-0">
+        <div className="prose-content article-prose mx-auto max-w-3xl [&>:first-child]:mt-0">
           <MDXRemote source={debut} components={mdxComponents} options={mdxOptions} />
         </div>
         <FormulaireArticle slug={article.slug} titre={article.title} />

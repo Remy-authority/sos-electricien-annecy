@@ -107,8 +107,11 @@ export default function Bloc1Page({ h1, motAccent, phrase, photo, alt, ariane, s
             <span className="bt-veille h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
             {surtitre ?? `Dépannage ${siteConfig.availability}`}
           </p>
+          {/* data-lie : les deux lignes sont déjà insécables ; sans lui, DerniersMotsLies change
+              l'espace entre les deux blocs en insécable, qui fait une ligne vide de plus. */}
           <h1
             id="titre-hero"
+            data-lie=""
             style={{ '--t': taille } as React.CSSProperties}
             className="mt-3 whitespace-nowrap font-display text-[length:min(var(--t),8.6vw,2.6rem)] font-medium leading-[1.06] tracking-tight text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.45)] sm:text-[length:min(var(--t),3rem)] lg:mt-4 lg:text-[length:min(var(--t),3.1vw,3.4rem)]"
           >
