@@ -1,6 +1,6 @@
 /**
  * Bloc 1 des pages zones, prestations et Tarifs (chantier du 02/12/2026, Rémy 30/11/2026 : « le
- * bloc 1 de l'accueil partout »). Pour chaque page : une phrase tirée de son propre texte (deux
+ * bloc 1 de l'accueil partout »). Pour chaque page : une phrase courte fidèle à son propre texte, sans chiffre neuf (deux
  * lignes au plus de 320 à 1 279 px) et LA photo de la prestation, unique, jamais celle de l'accueil
  * (public/bloc1/{ordi,tel}/<slug>.webp, produites par scripts/photos-bloc1.py).
  */
@@ -82,7 +82,7 @@ export const BLOC1_SERVICES: Record<string, Bloc1Page> = {
     alt: "Caméra thermique pointée sur un tableau électrique ouvert pour trouver l'origine d'une panne",
   },
   'remise-aux-normes-tableau-electrique': {
-    phrase: 'Votre tableau remis aux normes NF C 15-100, devis gratuit avant intervention.',
+    phrase: 'Votre tableau remis aux normes NF\u00a0C\u00a015-100, devis gratuit avant intervention.',
     alt: 'Tableau électrique neuf remis aux normes, porte ouverte, rangées de disjoncteurs repérées',
   },
 }

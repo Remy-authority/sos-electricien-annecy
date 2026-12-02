@@ -108,7 +108,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
       {service.blocks.map((b, i) => (
         <section key={b.heading} className={`section ${i % 2 === 0 ? 'bg-light' : 'bg-white'}`}>
           <div className="container-site">
-            <div className="prose-content mx-auto max-w-3xl [&_h2]:mt-0">
+            <div className="prose-content mx-auto max-w-3xl [&_h2]:mt-0 [&>:last-child]:mb-0">
               <ServiceBlock block={b} eager={i === firstBlockImageIndex} />
               {schemaAfter[i] && <ServiceSchema schema={schemaAfter[i]!} />}
             </div>

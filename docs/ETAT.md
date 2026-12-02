@@ -1,10 +1,23 @@
 # ETAT.md — Journal de bord SOS Électricien Annecy
 
 > Mémoire du projet. Chaque session lit ce fichier en arrivant et le met à jour avant de finir.
-> Dernière mise à jour : 2026-11-23 (atelier affiché, en ligne). Précédente : 2026-11-15 soir (formulaire court + 3 pages de communes, en ligne). Avant : 2026-11-15 (page Meythet). Précédente : 2026-11-06 (articles à 7 par semaine). Précédente : 2026-10-11 (mise à jour scrollytelling en ligne, main 4a22932). Avant : 2026-09-26 (bloc 1 fond bleu, 09 en service). Historique : 2026-07-26 (session Builder, les 68 covers de la vague Autoblog sont
+> Dernière mise à jour : 2026-12-02 (bloc 1 partout, branche bloc1-partout, aperçu en attente du GO). Précédente : 2026-11-23 (atelier affiché, en ligne). Précédente : 2026-11-15 soir (formulaire court + 3 pages de communes, en ligne). Avant : 2026-11-15 (page Meythet). Précédente : 2026-11-06 (articles à 7 par semaine). Précédente : 2026-10-11 (mise à jour scrollytelling en ligne, main 4a22932). Avant : 2026-09-26 (bloc 1 fond bleu, 09 en service). Historique : 2026-07-26 (session Builder, les 68 covers de la vague Autoblog sont
 > générées et livrées dans public/conseils/, détail en §3vicies. Les 79 articles du site,
 > publiés et en file, ont désormais tous leur image. Reste : contrôle CEO puis commit groupé
 > drafts + covers).
+
+---
+
+## 02/12/2026 (CEO Opus 5.5) : BLOC 1 PARTOUT, BRANCHE `bloc1-partout`, EN ATTENTE DU GO DE RÉMY
+
+- Kickoff du 30/11 (Rémy) : bloc 1 de l'accueil (photo plein cadre, H1 sur 2 lignes, une phrase, formulaire court `hero-`) sur les 12 zones, les 6 prestations et /tarifs ; FAQ en bas ; 48 px entre blocs au téléphone. Ajouts de Rémy en cours : format d'article #R89 pour les articles publiés à partir du 03/12 (`FORMAT_R89_DEPUIS` dans app/conseils/[slug]/page.tsx), formulaire #devis de l'accueil sous la carte, logo du pied de page plus grand et titres centrés au téléphone.
+- Commits : 6d6e149 (chantier), fd73167 (H1 sans ligne vide par `data-lie`, 48 px sous le bloc 1 des articles). Aucune URL, aucun metaTitle ni metaDescription changé, formulaire intouché.
+- Photos : 19 photos de bloc 1 (public/bloc1/{tel,ordi}), ~3,94 $ dépensés sur 4 $ (GO Rémy), contrôlées en zoom (prise allemande retouchée, diptyques écartés, #L878).
+- Contrôles sur fd73167e (controle.sh) : texte CODE 0 « OK : texte court » (3 pages), footprint CODE 0 « OK : aucun copier-coller ni paraphrase proche détectés », check-nettete CODE 0 « OK : photo du bloc 1 nette (12 mesures) », audit-design CODE 1 avec pour seul défaut l'aplat du bloc 1 de l'ACCUEIL, identique à la production (arbitrage Rémy du 11/10, « Non, c'est très bien »), points 10, 11, 12 verts.
+- Vitesse mobile (médianes, sur 6d6e149) : zone 96 contre 91 en production, prestation 96 contre 92, Tarifs 95 contre 90.
+- Pages contrôlées à 390, 485, 820, 1440 : 1 H1 sur 2 lignes, 0 id en double, 2 formulaires, 0 débordement.
+- Leçon #L879 (H1 coupé à la main + DerniersMotsLies = ligne vide, audit-design aveugle).
+- Reste après le GO : fusion sur main, curl 200, Rank OS (travaux, capture), indexation des seules pages non indexées, check-fin-de-site CODE 0, mesure à 14 jours (16/12).
 
 ---
 

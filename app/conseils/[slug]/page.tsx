@@ -224,7 +224,7 @@ function ArticleNouveauFormat({ article }: { article: Article }) {
         }
         photoTel={prestation}
         couverture={article.cover}
-        alt={article.title}
+        alt=""
         ariane={
           <Breadcrumbs
             tone="dark"

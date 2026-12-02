@@ -1,4 +1,5 @@
 import type React from 'react'
+import { Fragment } from 'react'
 import { getImageProps } from 'next/image'
 import { LeadForm } from '@/components/ui/LeadForm'
 import NetteteApresChargement from '@/components/ui/NetteteApresChargement'
@@ -118,7 +119,14 @@ export default function Bloc1Page({ h1, motAccent, phrase, photo, alt, ariane, s
             <span className="block">{accent(lignes[0])}</span> <span className="block">{accent(lignes[1])}</span>
           </h1>
           <p className="mt-3 max-w-[23rem] text-[length:min(4.6cqi,15px)] leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgb(0_0_0/0.55)] [text-wrap:balance] sm:max-w-md sm:text-base lg:mt-5 lg:max-w-[28rem] lg:text-[clamp(16px,1.2vw,17.5px)]">
-            {phrase}
+            {/* Un mot à trait d'union ne se coupe jamais (« NF C 15-100 ») : les polices n'ont pas
+                le trait d'union insécable, d'où le bloc insécable. */}
+            {phrase.split(' ').map((mot, i) => (
+              <Fragment key={i}>
+                {i > 0 && ' '}
+                {mot.includes('-') ? <span className="whitespace-nowrap">{mot}</span> : mot}
+              </Fragment>
+            ))}
           </p>
         </div>
         <div
