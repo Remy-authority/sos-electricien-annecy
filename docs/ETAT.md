@@ -8,7 +8,7 @@
 
 ---
 
-## 02/12/2026 (CEO Opus 5.5) : BLOC 1 PARTOUT, BRANCHE `bloc1-partout`, EN ATTENTE DU GO DE RÉMY
+## 02/12/2026 (CEO Opus 5.5) : BLOC 1 PARTOUT, EN LIGNE LE 02/12 (main 80de586, GO Rémy « ok parfait ! Oui vas y stp »)
 
 - Kickoff du 30/11 (Rémy) : bloc 1 de l'accueil (photo plein cadre, H1 sur 2 lignes, une phrase, formulaire court `hero-`) sur les 12 zones, les 6 prestations et /tarifs ; FAQ en bas ; 48 px entre blocs au téléphone. Ajouts de Rémy en cours : format d'article #R89 pour les articles publiés à partir du 03/12 (`FORMAT_R89_DEPUIS` dans app/conseils/[slug]/page.tsx), formulaire #devis de l'accueil sous la carte, logo du pied de page plus grand et titres centrés au téléphone.
 - Commits : 6d6e149 (chantier), fd73167 (H1 sans ligne vide par `data-lie`, 48 px sous le bloc 1 des articles), 62a333a (relecture à froid : 48 px sous le schéma des prestations, « NF C 15-100 » d'un bloc, photo d'article `alt` vide), f516047 (DerniersMotsLies : plus de double espace quand un nœud de texte commence par une espace, #L880). Aucune URL, aucun metaTitle ni metaDescription changé, formulaire intouché.
@@ -17,7 +17,10 @@
 - Vitesse mobile (médianes, sur 6d6e149) : zone 96 contre 91 en production, prestation 96 contre 92, Tarifs 95 contre 90.
 - Pages contrôlées à 390, 485, 820, 1440 : 1 H1 sur 2 lignes, 0 id en double, 2 formulaires, 0 débordement ; 48 px sous le schéma des prestations (capture 390 regardée) ; 0 double espace sur 9 pages.
 - Leçon #L879 (H1 coupé à la main + DerniersMotsLies = ligne vide, audit-design aveugle).
-- Reste après le GO : fusion sur main, curl 200, Rank OS (travaux, capture), indexation des seules pages non indexées, check-fin-de-site CODE 0, mesure à 14 jours (16/12).
+- Mise en ligne : main avancée en avance rapide sur 80de586, déploiement production nze87cl2q Ready ; curl 200 et bon titre sur l'accueil, /zones/meythet, /zones/rumilly, /services/remise-aux-normes-tableau-electrique, /services/recherche-panne-electrique, /tarifs, /conseils ; `titre-hero` servi, aucun noindex, photo `bloc1/tel/meythet.webp` servie.
+- Rank OS (cockpit 5b97587) : travaux du 02/12, capture refaite, tâche `U-bloc1-partout-sos-electricien-annecy` cochée ; indexation : seules les 2 pages modifiées non indexées (/services/urgence-depannage-electrique, /services/remise-aux-normes-tableau-electrique) remises à jour dans la file, raison du 02/12.
+- check-fin-de-site : CODE 1, seul défaut durable Resend sans trace (accepté depuis le 15/11, formulaire intouché, aucune demande test au partenaire).
+- Mesure à 14 jours : 16/12.
 
 ---
 

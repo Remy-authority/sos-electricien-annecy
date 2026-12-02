@@ -184,17 +184,18 @@ Solde images (fal.ai) lu le 10/10 : 0,15 $. DataForSEO : non utilisé (Search Co
 - [x] 9. Réserve d’articles portée à 13 semaines (65 brouillons à 5 par semaine, 080 à 088 ajoutés, dernier le 12/01/2027)
 - [x] 10. Contrôles x2, relecture à froid, vitesse (92 contre 90, règle des 3 points), 62 expressions gardées, aperçu validé, EN LIGNE le 11/10 (main 4a22932)
 
-## Chantier du 02/12/2026 : bloc 1 de l'accueil partout (kickoff Rémy 30/11, branche `bloc1-partout`)
+## Chantier du 02/12/2026 : bloc 1 de l'accueil partout (kickoff Rémy 30/11, branche `bloc1-partout`), EN LIGNE le 02/12 (80de586)
 
 - [x] 19 photos du bloc 1 (16 neuves nano-banana-pro, 26 tirages = 3,90 $ ; 3 de prestation gardées), 4 photos de corps de zone remplacées, inscriptions effacées, contrôle texte CODE 0
-- [ ] Versions nettes téléphone (~2 700 x 2 412) et ordinateur (2 880) : `scripts/photos-bloc1.py`
-- [ ] Composant bloc 1 statique (photo, H1, phrase, formulaire `hero-`), sur 12 zones, 6 prestations, /tarifs
-- [ ] Zones : cartes de prestations fixes sous le bloc 1, texte ouvert mot pour mot, FAQ en bas, formulaire de fin gardé
-- [ ] Prestations : panneaux en H2 + paragraphes (coupés à 45 mots), fonds alternés, 48 px, une seule FAQ en bas
-- [ ] Tarifs : phrase de fourchette déjà écrite et sourcée, prix en vrai texte
-- [ ] Accueil : formulaire « Devis gratuit » tout en bas, après la carte
-- [ ] Pied de page : logo plus grand, titres centrés au téléphone, alignement ordinateur #R69 gardé
-- [ ] Articles FUTURS seulement : format #R89 (photo plein cadre, encart « Votre projet » avant le 3e H2), à partir d'une date de publication
-- [ ] Contrôles : netteté, Lighthouse médiane (≤ 3 points), check-texte, footprint, audit-design 11-12, recherches GSC au curl, captures 4 largeurs, controle.sh
-- [ ] Relecture à froid (1 sous-agent Opus neuf), lien de partage + captures à Rémy, GO
-- [ ] Après GO : production, Rank OS (travaux, capture, tâche cochée), indexation des pages non indexées, mesure J+14, ETAT, check-fin-de-site CODE 0
+- [x] Versions nettes téléphone (~2 700 x 2 412) et ordinateur (2 880) : `scripts/photos-bloc1.py`
+- [x] Composant bloc 1 statique (photo, H1, phrase, formulaire `hero-`), sur 12 zones, 6 prestations, /tarifs
+- [x] Zones : cartes de prestations fixes sous le bloc 1, texte ouvert mot pour mot, FAQ en bas, formulaire de fin gardé
+- [x] Prestations : panneaux en H2 + paragraphes (coupés à 45 mots), fonds alternés, 48 px, une seule FAQ en bas
+- [x] Tarifs : phrase de fourchette déjà écrite et sourcée, prix en vrai texte
+- [x] Accueil : formulaire « Devis gratuit » tout en bas, après la carte
+- [x] Pied de page : logo plus grand, titres centrés au téléphone, alignement ordinateur #R69 gardé
+- [x] Articles FUTURS seulement : format #R89 (photo plein cadre, encart « Votre projet » avant le 3e H2), à partir d'une date de publication
+- [x] Contrôles : netteté, Lighthouse médiane (≤ 3 points), check-texte, footprint, audit-design 11-12, recherches GSC au curl, captures 4 largeurs, controle.sh
+- [x] Relecture à froid (1 sous-agent Opus neuf), lien de partage + captures à Rémy, GO
+- [x] Après GO : production, Rank OS (travaux, capture, tâche cochée), indexation des pages non indexées, mesure J+14, ETAT, check-fin-de-site CODE 0
+- [ ] Mesure J+14 le 16/12 (positions et demandes des zones, prestations et Tarifs)
