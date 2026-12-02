@@ -30,7 +30,9 @@ function lier(el: Element) {
     const zone = motVu ? v : v.trimEnd()
     const k = zone.lastIndexOf(' ')
     if (k > 0 || (motVu && k === 0)) {
-      const debut = zone.lastIndexOf(' ', k - 1) + 1
+      // k = 0 : l'espace ouvre le nœud (texte découpé en morceaux) ; lastIndexOf(' ', -1)
+      // la retrouverait et la garderait, d'où une double espace.
+      const debut = k > 0 ? zone.lastIndexOf(' ', k - 1) + 1 : 0
       const fin = v.slice(debut, k) + INSECABLE + v.slice(k + 1)
       textes[i].nodeValue = v.slice(0, debut) + fin
       // Les deux derniers mots ne se coupent pas non plus à leur trait d'union
