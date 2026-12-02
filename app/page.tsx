@@ -23,7 +23,7 @@ export const metadata: Metadata = buildMetadata({ title: TITLE, description: DES
 /*
  * Accueil, mise à jour du 10/10/2026 : 8 blocs, chacun animé à l'apparition.
  * 1 bloc 1 · 2 engagements dessinés · 3 prestations en photos · 4 déroulé au défilement
- * · 5 notre façon de travailler · 6 formulaire · 7 carte des communes · 8 FAQ claire.
+ * · 5 notre façon de travailler · 6 carte des communes · 7 FAQ claire · 8 formulaire (02/12/2026).
  * Retirés (trop de texte, redites) : bandeau de badges, chiffres, « à propos »,
  * « pourquoi nous », réalisations et bande d'appel au-dessus du pied de page.
  */
@@ -38,6 +38,11 @@ export default function HomePage() {
       <ChantierAnnecy />
       <Methode />
 
+      <CarteAnnecy zones={getZones()} />
+
+      <Faq items={homeFaq} tone="light" />
+
+      {/* Formulaire tout en bas de l'accueil, sous la carte et la FAQ (Rémy 02/12/2026, #R71). */}
       <section id="devis" className="section scroll-mt-20 bg-slate-100" aria-labelledby="devis-title">
         <div className="container-site">
           <Trace className="apparait mx-auto max-w-2xl">
@@ -54,10 +59,6 @@ export default function HomePage() {
           </Trace>
         </div>
       </section>
-
-      <CarteAnnecy zones={getZones()} />
-
-      <Faq items={homeFaq} tone="light" />
     </>
   )
 }

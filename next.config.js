@@ -24,6 +24,9 @@ const articlesRetires = {
 const nextConfig = {
   reactStrictMode: true,
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // 02/12/2026 (bloc 1 des pages intérieures) : 1 440 et 2 560 ajoutés, pour servir la photo du bloc 1
+  // à la bonne taille (version légère au téléphone, puis la nette, #R70).
+  images: { deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560, 3840] },
   async redirects() {
     return Object.entries(articlesRetires).map(([slug, destination]) => ({
       source: `/conseils/${slug}`,

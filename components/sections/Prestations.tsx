@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { Service } from '@/lib/content'
 import { Trace } from '@/components/ui/Trace'
 
@@ -47,14 +47,27 @@ const CARTES: Record<string, { photo: string; alt: string; phrase: string; court
   },
 }
 
-export default function Prestations({ services }: { services: Service[] }) {
+export default function Prestations({
+  services,
+  surtitre = 'Nos prestations',
+  titre,
+}: {
+  services: Service[]
+  /** Pages communes (02/12/2026) : les mêmes cartes sous le bloc 1, avec leur propre titre. */
+  surtitre?: string
+  titre?: ReactNode
+}) {
   return (
     <section id="services" className="section-dark section scroll-mt-20" aria-labelledby="titre-prestations">
       <div className="container-site">
         <div className="text-center lg:text-left">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent">Nos prestations</p>
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent">{surtitre}</p>
           <h2 id="titre-prestations" className="text-3xl text-white md:text-4xl">
-            Du disjoncteur qui saute <span className="accent-serif text-accent">au tableau neuf</span>
+            {titre ?? (
+              <>
+                Du disjoncteur qui saute <span className="accent-serif text-accent">au tableau neuf</span>
+              </>
+            )}
           </h2>
         </div>
 

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Fragment } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { decouperParagraphe } from '@/lib/text'
 import { getService, getServices, getRelatedArticles } from '@/lib/content'
@@ -13,8 +12,8 @@ import CtaBanner from '@/components/ui/CtaBanner'
 import ServiceQuickFacts from '@/components/ui/ServiceQuickFacts'
 import ServiceBlock, { PrixBloc } from '@/components/ui/ServiceBlock'
 import ServiceSchema, { serviceSchemaKeys, type SchemaKey } from '@/components/schemas/ServiceSchema'
-import AccentWord from '@/components/ui/AccentWord'
-import { BoltBadge, BoltDivider } from '@/components/ui/Bolt'
+import Bloc1Page from '@/components/sections/Bloc1Page'
+import { BLOC1_SERVICES } from '@/lib/bloc1-pages'
 
 // 100% SSG : une page statique par service.
 export const dynamicParams = false
@@ -40,6 +39,7 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
   const related = getServices().filter((s) => service.relatedServices.includes(s.slug))
   const articles = getRelatedArticles(service.slug)
   const firstBlockImageIndex = service.blocks.findIndex((b) => b.image)
+  const bloc1 = BLOC1_SERVICES[service.slug]
 
   // ── Rythme (Rémy 23/09/2026) : jamais plus de 2 blocs de texte d'affilée sans visuel ──
   // Un bloc qui porte sa photo (`block.image`) remet le compteur à zéro. Dès que deux
@@ -69,101 +69,90 @@ export default function ServicePage({ params }: { params: { slug: string } }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceJsonLd(service)) }}
       />
-      {/* ── En-tête immersif nuit : même langage que l'accueil ── */}
-      <header className="section-dark pb-12">
-        <Breadcrumbs
-          tone="dark"
-          items={[
-            { name: 'Accueil', path: '/' },
-            { name: 'Services', path: '/#services' },
-            { name: service.navTitle, path: `/services/${service.slug}` },
-          ]}
-        />
-        <div className="container-site pt-8 text-center lg:text-left">
-          <BoltBadge label="Prestation" />
-          {/* Accroche entière en serif italique, la ville en ambre */}
-          <h1 className="accroche mx-auto mt-4 max-w-4xl text-[1.95rem] text-white max-lg:text-balance sm:text-5xl lg:mx-0">
-            <AccentWord text={service.h1} word={siteConfig.city} className="not-italic text-accent" />
-          </h1>
+      {/* ── Bloc 1 de l'accueil (02/12/2026) : LA photo de la prestation entière, le titre, une
+          phrase de l'intro, le formulaire court en haut. ── */}
+      <Bloc1Page
+        h1={service.h1}
+        motAccent={siteConfig.city}
+        phrase={bloc1?.phrase ?? service.metaDescription}
+        photo={service.slug}
+        alt={bloc1?.alt ?? service.h1}
+        ariane={
+          <Breadcrumbs
+            tone="dark"
+            className="mx-auto w-full px-4 pt-3 sm:px-8 lg:max-w-7xl lg:px-10 max-lg:[&_ol]:justify-center"
+            items={[
+              { name: 'Accueil', path: '/' },
+              { name: 'Services', path: '/#services' },
+              { name: service.navTitle, path: `/services/${service.slug}` },
+            ]}
+          />
+        }
+      />
 
-          {/* Image hero du service */}
-          {service.image && (
-            <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-card border border-white/10 md:aspect-[21/9]">
-              <Image
-                src={service.image}
-                alt={service.h1}
-                fill
-                sizes="(min-width: 1200px) 1152px, 100vw"
-                className="object-cover"
-                priority
-              />
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark/70 via-transparent to-transparent"
-                aria-hidden="true"
-              />
-            </div>
-          )}
-
-          {/* En bref (réponse courte GEO), en carte de verre */}
-          <div className="card-glass mt-6 space-y-3 leading-relaxed text-slate-200">
+      {/* En bref (réponse courte GEO), en texte ouvert, puis les points clés. */}
+      <section className="section bg-white">
+        <div className="container-site">
+          <div className="mx-auto max-w-3xl space-y-4 text-center text-lg leading-relaxed text-slate-700 lg:text-left">
             {decouperParagraphe(service.intro).map((t) => (
               <p key={t.slice(0, 40)}>{t}</p>
             ))}
           </div>
-        </div>
-      </header>
-
-      <article className="container-site section">
-        <ServiceQuickFacts bullets={service.bullets} />
-
-        <div className="mx-auto max-w-3xl">
-          {/* Séparateur de marque entre deux blocs H2 : donne un rythme éditorial
-              propre à ce site (le pilote d'Angers empile les blocs sans respiration)
-              et met en service l'éclair `BoltDivider`. Purement décoratif
-              (`aria-hidden` dans le composant), aucune incidence sur le contenu. */}
-          <div className="prose-content mt-10 space-y-8">
-            {service.blocks.map((b, i) => (
-              <Fragment key={b.heading}>
-                {i > 0 && <BoltDivider />}
-                <ServiceBlock block={b} eager={i === firstBlockImageIndex} />
-                {schemaAfter[i] && <ServiceSchema schema={schemaAfter[i]!} />}
-              </Fragment>
-            ))}
+          <div className="mx-auto max-w-3xl">
+            <ServiceQuickFacts bullets={service.bullets} />
           </div>
-
-          <PrixBloc heading="Prix et devis" phrase={service.prixPhrase} />
-
-          {/* Maillage interne : services liés */}
-          {related.length > 0 && (
-            <nav aria-label="Services liés" className="mt-10 text-center lg:text-left">
-              <h2 className="text-xl">Prestations liées</h2>
-              <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
-                {related.map((r) => (
-                  <li key={r.slug}>
-                    <Link href={`/services/${r.slug}`} className="rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm hover:border-primary">
-                      {r.navTitle}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-
-          {/* Maillage interne automatique : articles du cluster */}
-          {articles.length > 0 && (
-            <nav aria-label="Conseils liés" className="mt-8 text-center lg:text-left">
-              <h2 className="text-xl">À lire aussi</h2>
-              <ul className="mt-3 space-y-1 text-sm">
-                {articles.map((a) => (
-                  <li key={a.slug}>
-                    <Link href={`/conseils/${a.slug}`} className="text-primary underline">{a.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
         </div>
-      </article>
+      </section>
+
+      {/* Un bloc = une bande, fonds alternés (48 px au téléphone, #R61). */}
+      {service.blocks.map((b, i) => (
+        <section key={b.heading} className={`section ${i % 2 === 0 ? 'bg-light' : 'bg-white'}`}>
+          <div className="container-site">
+            <div className="prose-content mx-auto max-w-3xl [&_h2]:mt-0">
+              <ServiceBlock block={b} eager={i === firstBlockImageIndex} />
+              {schemaAfter[i] && <ServiceSchema schema={schemaAfter[i]!} />}
+            </div>
+          </div>
+        </section>
+      ))}
+
+      <section className={`section ${service.blocks.length % 2 === 0 ? 'bg-light' : 'bg-white'}`}>
+        <div className="container-site">
+          <div className="mx-auto max-w-3xl [&>section:first-child]:mt-0">
+            <PrixBloc heading="Prix et devis" phrase={service.prixPhrase} />
+
+            {/* Maillage interne : services liés */}
+            {related.length > 0 && (
+              <nav aria-label="Services liés" className="mt-10 text-center lg:text-left">
+                <h2 className="text-xl">Prestations liées</h2>
+                <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
+                  {related.map((r) => (
+                    <li key={r.slug}>
+                      <Link href={`/services/${r.slug}`} className="inline-flex rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm hover:border-primary">
+                        {r.navTitle}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+
+            {/* Maillage interne automatique : articles du cluster */}
+            {articles.length > 0 && (
+              <nav aria-label="Conseils liés" className="mt-8 text-center lg:text-left">
+                <h2 className="text-xl">À lire aussi</h2>
+                <ul className="mt-3 space-y-1 text-sm">
+                  {articles.map((a) => (
+                    <li key={a.slug}>
+                      <Link href={`/conseils/${a.slug}`} className="text-primary underline">{a.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </div>
+        </div>
+      </section>
 
       <Faq items={service.faq} />
       <CtaBanner title={`${service.navTitle} à ${siteConfig.city}, parlons-en`} />

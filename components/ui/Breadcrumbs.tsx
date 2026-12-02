@@ -8,16 +8,19 @@ import { breadcrumbJsonLd, jsonLdScript } from '@/lib/seo'
 export default function Breadcrumbs({
   items,
   tone = 'light',
+  className = 'container-site pt-4',
 }: {
   items: { name: string; path: string }[]
   /** `dark` quand le fil est posé sur un en-tête nuit (pages service et commune). */
   tone?: 'light' | 'dark'
+  /** Placement ; posé sur la photo du bloc 1, le fil suit la grille du bloc. */
+  className?: string
 }) {
   const dark = tone === 'dark'
   return (
     <nav
       aria-label="Fil d'Ariane"
-      className={`container-site pt-4 text-sm ${dark ? 'text-slate-400' : 'text-slate-500'}`}
+      className={`${className} text-sm ${dark ? 'text-slate-400' : 'text-slate-500'}`}
     >
       <script
         type="application/ld+json"

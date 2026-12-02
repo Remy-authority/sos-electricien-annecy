@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import { decouperParagraphe } from '@/lib/text'
 import { Fragment, type ReactNode } from 'react'
-import fs from 'node:fs'
-import path from 'node:path'
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
@@ -12,8 +10,9 @@ import { siteConfig } from '@/config/site.config'
 import Breadcrumbs from '@/components/ui/Breadcrumbs'
 import Faq from '@/components/ui/Faq'
 import CtaBanner from '@/components/ui/CtaBanner'
-import AccentWord from '@/components/ui/AccentWord'
-import { BoltBadge } from '@/components/ui/Bolt'
+import Bloc1Page from '@/components/sections/Bloc1Page'
+import Prestations from '@/components/sections/Prestations'
+import { BLOC1_ZONES } from '@/lib/bloc1-pages'
 import { PrixBloc } from '@/components/ui/ServiceBlock'
 import ZoneSchema, { zoneSchemaKeys } from '@/components/schemas/ZoneSchema'
 
@@ -30,30 +29,15 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 }
 
 // ── Visuels de page commune ───────────────────────────────────────────────────
-// Image d'en-tête : `image` du JSON si la commune en déclare une, sinon la photo
-// dédiée `public/zones/<slug>.jpg` si elle existe sur le disque, sinon le pool.
-// Visuel de corps : `bodyImage` du JSON (contrat du 25/09/2026). Les deux pools
-// ci-dessous ne sont plus qu'un FILET DE SÉCURITÉ du template : une commune ajoutée
-// sans visuel reçoit tout de même une image au lieu d'une image cassée.
-const HERO_POOL = [
-  '/zones/zone-pavillon.jpg',
-  '/zones/zone-rue.jpg',
-  '/zones/zone-interieur.jpg',
-]
-
-function zoneHero(zone: Zone, idx: number): string {
-  if (zone.image) return zone.image
-  const onDisk = path.join(process.cwd(), 'public', 'zones', `${zone.slug}.jpg`)
-  return fs.existsSync(onDisk) ? `/zones/${zone.slug}.jpg` : HERO_POOL[idx % HERO_POOL.length]
-}
+// Bloc 1 : LA photo de la prestation, public/bloc1/{ordi,tel}/<slug>.webp (02/12/2026).
+// Visuel de corps : `bodyImage` du JSON (contrat du 25/09/2026). Le pool ci-dessous n'est
+// plus qu'un FILET DE SÉCURITÉ du template : une commune ajoutée sans visuel reçoit tout
+// de même une image au lieu d'une image cassée.
 const BODY_POOL = [
   { src: '/zones/zone-tableau.jpg', alt: 'Électricien testant un tableau électrique dans une maison individuelle', caption: 'Chaque circuit du tableau électrique est testé avant d’identifier la cause de la panne.' },
   { src: '/zones/zone-diagnostic.jpg', alt: 'Contrôle d’une prise électrique avec un testeur', caption: 'Un diagnostic précis évite de multiplier les interventions au hasard.' },
   { src: '/zones/zone-cablage.jpg', alt: 'Câblage électrique posé dans une gaine murale', caption: 'Chaque circuit est reposé selon un plan de câblage adapté à l’usage de la pièce.' },
 ]
-
-/** Services liés par défaut quand le JSON ne déclare pas `relatedServices`. */
-const DEFAULT_SERVICES = ['recherche-panne-electrique', 'urgence-depannage-electrique']
 
 export default function ZonePage({ params }: { params: { slug: string } }) {
   const zone = getZone(params.slug)
@@ -61,7 +45,6 @@ export default function ZonePage({ params }: { params: { slug: string } }) {
 
   const zones = getZones()
   const idx = Math.max(0, zones.findIndex((z) => z.slug === zone.slug))
-  const hero = zoneHero(zone, idx)
   const heroAlt = zone.imageAlt || `Vue de ${zone.name}, secteur d'intervention en dépannage électrique`
 
   const pool = BODY_POOL[idx % BODY_POOL.length]
@@ -69,12 +52,7 @@ export default function ZonePage({ params }: { params: { slug: string } }) {
     ? { src: zone.bodyImage, alt: zone.bodyImageAlt || `Électricien au travail à ${zone.name}`, caption: zone.bodyImageCaption }
     : pool
 
-  // Prestations liées : slugs du JSON, dans leur ordre ; sinon panne + urgence.
   const allServices = getServices()
-  const wanted = zone.relatedServices?.length ? zone.relatedServices : DEFAULT_SERVICES
-  const linkedServices = wanted
-    .map((slug) => allServices.find((s) => s.slug === slug))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s))
 
   // Communes voisines : slug de content/zones (contrat), ou nom (anciens JSON). Une
   // entrée qui ne correspond à aucune page n'est pas affichée (jamais de lien mort).
@@ -82,31 +60,27 @@ export default function ZonePage({ params }: { params: { slug: string } }) {
     .map((n) => zones.find((z) => z.slug === n || z.name.toLowerCase() === n.toLowerCase()))
     .filter((z): z is Zone => Boolean(z) && z!.slug !== zone.slug)
 
-  // ── Rythme (Rémy 23/09/2026) : jamais plus de 2 H2 d'affilée sans visuel ──────
-  // Un visuel après chaque paire de blocs : la photo de corps après le bloc 2, le
-  // schéma sourcé après le bloc 4, puis (pages piliers à 6 blocs) un second schéma
-  // après le bloc 6, avant le bloc prix et les listes de liens.
-  // Photo et premier schéma sont OBLIGATOIRES : si la page a moins de 4 blocs, ceux
-  // qui n'ont pas trouvé leur place viennent après le dernier bloc.
+  // ── Rythme (Rémy 23/09/2026, repris le 02/12/2026) : jamais plus de 2 blocs de texte
+  // d'affilée sans visuel. L'intro, désormais en texte ouvert sous les prestations, compte
+  // comme le 1er bloc : la photo de corps vient après le bloc 1, le schéma sourcé après le
+  // bloc 3, le second schéma après le bloc 5 ; ceux qui n'ont pas trouvé leur place suivent
+  // le dernier bloc.
   const schemaKeys = zoneSchemaKeys(zone.slug)
-  const visuals: { key: string; node: ReactNode; mandatory: boolean }[] = [
-    { key: 'photo', node: <BodyFigure {...body} />, mandatory: true },
-    ...schemaKeys.map((k, i) => ({
-      key: `schema-${k}`,
-      node: <ZoneSchema schema={k} zoneSlug={zone.slug} />,
-      mandatory: i === 0,
-    })),
+  const visuals: { key: string; node: ReactNode }[] = [
+    { key: 'photo', node: <BodyFigure {...body} /> },
+    ...schemaKeys.map((k) => ({ key: `schema-${k}`, node: <ZoneSchema schema={k} zoneSlug={zone.slug} /> })),
   ]
   let nextVisual = 0
   const blocks = zone.blocks ?? []
   const afterBlock: ReactNode[][] = blocks.map(() => [])
   blocks.forEach((_, i) => {
-    if ((i + 1) % 2 !== 0 || nextVisual >= visuals.length) return
+    if (i % 2 !== 0 || nextVisual >= visuals.length) return
     const v = visuals[nextVisual]
     afterBlock[i].push(<Fragment key={v.key}>{v.node}</Fragment>)
     nextVisual++
   })
-  const trailing = visuals.slice(nextVisual).filter((v) => v.mandatory)
+  const trailing = visuals.slice(nextVisual)
+  const bloc1 = BLOC1_ZONES[zone.slug]
 
   return (
     <>
@@ -114,52 +88,46 @@ export default function ZonePage({ params }: { params: { slug: string } }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(zoneJsonLd(zone)) }}
       />
-      {/* ── En-tête immersif nuit : même langage que l'accueil ── */}
-      <header className="section-dark pb-12">
-        <Breadcrumbs
-          tone="dark"
-          items={[
-            { name: 'Accueil', path: '/' },
-            { name: 'Zones', path: '/zones' },
-            { name: zone.name, path: `/zones/${zone.slug}` },
-          ]}
-        />
-        <div className="container-site pt-8 text-center lg:text-left">
-          <BoltBadge label="Zone d'intervention" />
-          <h1 className="accroche mx-auto mt-4 max-w-4xl text-[1.95rem] text-white max-lg:text-balance sm:text-5xl lg:mx-0">
-            <AccentWord text={zone.h1} word={zone.name} className="not-italic text-accent" />
-          </h1>
-          <p className="mt-3 text-sm text-slate-400">
-            {zone.name} ({zone.postalCode}) · {siteConfig.region}
-          </p>
+      {/* ── Bloc 1 de l'accueil (02/12/2026) : LA photo de la prestation, le titre, une phrase
+          de la commune, le formulaire court en haut. ── */}
+      <Bloc1Page
+        h1={zone.h1}
+        motAccent={zone.name}
+        phrase={bloc1?.phrase ?? zone.metaDescription}
+        photo={zone.slug}
+        alt={bloc1?.alt ?? heroAlt}
+        ariane={
+          <Breadcrumbs
+            tone="dark"
+            className="mx-auto w-full px-4 pt-3 sm:px-8 lg:max-w-7xl lg:px-10 max-lg:[&_ol]:justify-center"
+            items={[
+              { name: 'Accueil', path: '/' },
+              { name: 'Zones', path: '/zones' },
+              { name: zone.name, path: `/zones/${zone.slug}` },
+            ]}
+          />
+        }
+      />
 
-          {/* Image d'en-tête */}
-          <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-card border border-white/10 md:aspect-[21/9]">
-            <Image
-              src={hero}
-              alt={heroAlt}
-              fill
-              sizes="(min-width: 1200px) 1152px, 100vw"
-              className="object-cover"
-              priority
-            />
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark/70 via-transparent to-transparent"
-              aria-hidden="true"
-            />
-          </div>
+      {/* Les prestations en cartes fixes, chacune mène à sa page. */}
+      <Prestations
+        services={allServices}
+        surtitre={`${zone.name} (${zone.postalCode}) · ${siteConfig.region}`}
+        titre={
+          <>
+            Nos prestations à <span className="accent-serif text-accent">{zone.name}</span>
+          </>
+        }
+      />
 
-          {/* Réponse courte factuelle « citable » (GEO) */}
-          <div className="card-glass mt-6 space-y-3 leading-relaxed text-slate-200">
+      <article className="container-site section">
+        <div className="prose-content mx-auto max-w-3xl text-center lg:text-left">
+          {/* Réponse courte factuelle « citable » (GEO), en texte ouvert. */}
+          <div className="text-lg text-slate-700 [&>p:first-child]:mt-0">
             {decouperParagraphe(zone.intro).map((t) => (
               <p key={t.slice(0, 40)}>{t}</p>
             ))}
           </div>
-        </div>
-      </header>
-
-      <article className="container-site section">
-        <div className="prose-content mx-auto max-w-3xl text-center lg:text-left">
           {blocks.map((b, i) => (
             <Fragment key={b.heading}>
               <section>
@@ -182,37 +150,19 @@ export default function ZonePage({ params }: { params: { slug: string } }) {
             phrase={zone.prixPhrase}
           />
 
-          {(linkedServices.length > 0 || neighbours.length > 0) && (
-            <div className="mt-10 grid gap-8 text-center sm:grid-cols-2 lg:text-left">
-              {linkedServices.length > 0 && (
-                <nav aria-label={`Nos prestations à ${zone.name}`}>
-                  <h2 className="text-xl">Nos prestations à {zone.name}</h2>
-                  <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
-                    {linkedServices.map((s) => (
-                      <li key={s.slug}>
-                        <Link href={`/services/${s.slug}`} className="inline-flex rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm hover:border-primary hover:text-primary">
-                          {s.navTitle}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              )}
-              {neighbours.length > 0 && (
-                <nav aria-label="Communes voisines">
-                  <h2 className="text-xl">Communes voisines</h2>
-                  <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
-                    {neighbours.map((n) => (
-                      <li key={n.slug}>
-                        <Link href={`/zones/${n.slug}`} className="inline-flex rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm hover:border-primary hover:text-primary">
-                          {n.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              )}
-            </div>
+          {neighbours.length > 0 && (
+            <nav aria-label="Communes voisines" className="mt-10 text-center lg:text-left">
+              <h2 className="text-xl">Communes voisines</h2>
+              <ul className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
+                {neighbours.map((n) => (
+                  <li key={n.slug}>
+                    <Link href={`/zones/${n.slug}`} className="inline-flex rounded-[3px] border border-slate-300 px-3 py-1.5 text-sm hover:border-primary hover:text-primary">
+                      {n.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
 
           {zone.sources && zone.sources.length > 0 && (

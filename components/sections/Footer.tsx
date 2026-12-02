@@ -34,7 +34,7 @@ export default function Footer() {
         {/* Identité */}
         <div className="pb-6 text-center lg:pb-0 lg:text-left">
           <Link href="/" className="inline-flex items-center" aria-label={`${siteConfig.businessName}, accueil`}>
-            <Logo tone="dark" className="h-8 w-auto" />
+            <Logo tone="dark" className="h-12 w-auto lg:h-11" />
           </Link>
           <p className="mt-3 text-sm">{siteConfig.city} · {siteConfig.region}</p>
           <p className="mt-1 text-sm">
@@ -68,7 +68,7 @@ export default function Footer() {
         <nav aria-label="Services">
           <details className="foot-groupe border-t border-white/10 lg:border-0">
             <FootSummary>Nos services</FootSummary>
-            <ul className="space-y-2 pb-4 text-sm lg:pb-0">
+            <ul className="space-y-2 pb-4 text-center text-sm lg:pb-0 lg:text-left">
               {services.map((s) => (
                 <li key={s.slug}>
                   <Link href={`/services/${s.slug}`} className="text-slate-300 transition-colors hover:text-white">{s.navTitle}</Link>
@@ -82,7 +82,7 @@ export default function Footer() {
         <nav aria-label="Zones d'intervention">
           <details className="foot-groupe border-t border-white/10 lg:border-0">
             <FootSummary>Zones</FootSummary>
-            <ul className="space-y-2 pb-4 text-sm lg:pb-0">
+            <ul className="space-y-2 pb-4 text-center text-sm lg:pb-0 lg:text-left">
               {zones.map((z) => (
                 <li key={z.slug}>
                   <Link href={`/zones/${z.slug}`} className="text-slate-300 transition-colors hover:text-white">{z.name}</Link>
@@ -99,7 +99,7 @@ export default function Footer() {
         <nav aria-label="Informations légales">
           <details className="foot-groupe border-y border-white/10 lg:border-0">
             <FootSummary>Informations</FootSummary>
-            <ul className="space-y-2 pb-4 text-sm lg:pb-0">
+            <ul className="space-y-2 pb-4 text-center text-sm lg:pb-0 lg:text-left">
               <li><Link href="/contact" className="text-slate-300 transition-colors hover:text-white">Contact & devis</Link></li>
               <li><Link href="/tarifs" className="text-slate-300 transition-colors hover:text-white">Tarifs</Link></li>
               {siteConfig.features.blog && (
@@ -122,10 +122,11 @@ export default function Footer() {
   )
 }
 
-/** Titre de volet : bouton dépliant en mobile, simple intitulé de colonne en lg. */
+/** Titre de volet : bouton dépliant en mobile, centré avec sa flèche (Rémy 02/12/2026), simple
+ *  intitulé de colonne en lg (alignement #R69 inchangé). */
 function FootSummary({ children }: { children: React.ReactNode }) {
   return (
-    <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-300 lg:mb-3 lg:py-0 [&::-webkit-details-marker]:hidden">
+    <summary className="flex cursor-pointer list-none items-center justify-center gap-2 py-3.5 lg:justify-between text-xs font-semibold uppercase tracking-wider text-slate-300 lg:mb-3 lg:py-0 [&::-webkit-details-marker]:hidden">
       {children}
       <svg
         className="foot-chevron h-4 w-4 shrink-0 text-accent transition-transform lg:hidden"

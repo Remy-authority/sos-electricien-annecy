@@ -6,7 +6,8 @@ import { siteConfig } from '@/config/site.config'
 import Breadcrumbs from '@/components/ui/Breadcrumbs'
 import Faq from '@/components/ui/Faq'
 import LeadForm from '@/components/ui/LeadForm'
-import AccentWord from '@/components/ui/AccentWord'
+import Bloc1Page from '@/components/sections/Bloc1Page'
+import { BLOC1_TARIFS } from '@/lib/bloc1-pages'
 import { BoltBadge } from '@/components/ui/Bolt'
 import { tarifs, type Bloc } from '@/components/tarifs/donnees'
 import TexteLiens from '@/components/tarifs/TexteLiens'
@@ -59,46 +60,35 @@ export default function TarifsPage() {
 
   return (
     <>
-      {/* ── En-tête nuit : même langage que les pages prestations et communes ── */}
-      <header className="section-dark pb-12">
-        <Breadcrumbs
-          tone="dark"
-          items={[
-            { name: 'Accueil', path: '/' },
-            { name: 'Tarifs', path: '/tarifs' },
-          ]}
-        />
-        <div className="container-site pt-8 text-center lg:text-left">
-          <BoltBadge label={tarifs.badge} />
-          <h1 className="accroche mx-auto mt-4 max-w-4xl text-[2.4rem] text-white sm:text-5xl lg:mx-0 lg:text-6xl">
-            <AccentWord text={tarifs.h1} word={siteConfig.city} className="not-italic text-accent" />
-          </h1>
+      {/* ── Bloc 1 de l'accueil (02/12/2026) : la photo, le titre, une fourchette sourcée,
+          le formulaire court en haut. ── */}
+      <Bloc1Page
+        h1={tarifs.h1}
+        motAccent={siteConfig.city}
+        phrase={BLOC1_TARIFS.phrase}
+        photo="tarifs"
+        surtitre={tarifs.badge}
+        alt={BLOC1_TARIFS.alt}
+        ariane={
+          <Breadcrumbs
+            tone="dark"
+            className="mx-auto w-full px-4 pt-3 sm:px-8 lg:max-w-7xl lg:px-10 max-lg:[&_ol]:justify-center"
+            items={[
+              { name: 'Accueil', path: '/' },
+              { name: 'Tarifs', path: '/tarifs' },
+            ]}
+          />
+        }
+      />
 
-          <div className="relative mt-8 aspect-[4/3] w-full overflow-hidden rounded-card border border-white/10 sm:aspect-[16/9] md:aspect-[21/9]">
-            <Image
-              src={tarifs.image}
-              alt={tarifs.imageAlt}
-              fill
-              sizes="(min-width: 1200px) 1152px, 100vw"
-              className="object-cover"
-              priority
-            />
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-dark/60 via-transparent to-transparent"
-              aria-hidden="true"
-            />
-          </div>
-
-          <div className="card-glass mt-6 space-y-3 text-left leading-relaxed text-slate-200 max-lg:text-center">
+      <article className="container-site section">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-12 space-y-4 text-center text-lg leading-relaxed text-slate-700 lg:text-left">
             {decouperParagraphe(tarifs.intro).map((t) => (
               <p key={t.slice(0, 40)}>{t}</p>
             ))}
           </div>
-        </div>
-      </header>
 
-      <article className="container-site section">
-        <div className="mx-auto max-w-4xl">
           {/* 1. Tableau poste par poste */}
           <section aria-labelledby="tableau-prix" className="text-center lg:text-left">
             <h2 id="tableau-prix" className="text-2xl md:text-3xl">

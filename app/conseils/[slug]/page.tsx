@@ -18,6 +18,12 @@ import Breadcrumbs from '@/components/ui/Breadcrumbs'
 import Faq from '@/components/ui/Faq'
 import CtaBanner from '@/components/ui/CtaBanner'
 import EncartArticle from '@/components/ui/EncartArticle'
+import ArticleHero from '@/components/sections/ArticleHero'
+import FormulaireArticle from '@/components/ui/FormulaireArticle'
+
+/** Nouveau format (#R89, Rémy 02/12/2026) : seulement pour les articles publiés à partir de cette
+ *  date ; les articles déjà en ligne gardent leur page telle quelle. */
+const FORMAT_R89_DEPUIS = '2026-12-03'
 
 export const dynamicParams = false
 
@@ -76,9 +82,26 @@ function couperAuTiers(md: string): [string, string] {
   return [md.slice(0, meilleur), md.slice(meilleur)]
 }
 
+/**
+ * Nouveau format : coupe le corps avant le troisième titre `## ` (le deuxième s'il n'y en a que
+ * deux) pour y poser le formulaire. Sans deux titres, le formulaire se pose après le corps.
+ */
+function couperAuMilieu(md: string): [string, string] {
+  const positions: number[] = []
+  let pos = 0
+  for (const ligne of md.split('\n')) {
+    if (/^## /.test(ligne)) positions.push(pos)
+    pos += ligne.length + 1
+  }
+  const coupe = positions.length >= 3 ? positions[2] : positions.length === 2 ? positions[1] : -1
+  if (coupe < 0) return [md, '']
+  return [md.slice(0, coupe), md.slice(coupe)]
+}
+
 export default function ArticlePage({ params }: { params: { slug: string } }) {
   const article = getArticle(params.slug)
   if (!article) notFound()
+  if (article.date >= FORMAT_R89_DEPUIS) return <ArticleNouveauFormat article={article} />
   const [debut, suite] = couperAuTiers(article.content)
 
   // Maillage interne automatique via front-matter relatedServices.
@@ -165,7 +188,96 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
       <Faq items={article.faq} />
 
       {/* À lire aussi */}
-      {related.length > 0 && (
+      <ALireAussi related={related} />
+
+      <CtaBanner />
+    </>
+  )
+}
+
+type Article = NonNullable<ReturnType<typeof getArticle>>
+
+/** Article au format #R89 : bloc 1 photo plein cadre sans formulaire, formulaire au milieu. */
+function ArticleNouveauFormat({ article }: { article: Article }) {
+  const [debut, suite] = couperAuMilieu(article.content)
+  const linked = getServices().filter((s) => article.relatedServices.includes(s.slug))
+  const related = getRelatedConseils(article, 3)
+  const readingMin = readingTimeMinutes(article.content)
+  const prestation = article.relatedServices[0] ?? 'urgence-depannage-electrique'
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(articleJsonLd(article)) }}
+      />
+      <ArticleHero
+        categorie={article.category}
+        titre={article.title}
+        description={article.description}
+        meta={
+          <>
+            <time dateTime={article.date}>{formatDateFr(article.date)}</time>
+            <span aria-hidden="true"> · </span>
+            {readingMin} min de lecture
+          </>
+        }
+        photoTel={prestation}
+        couverture={article.cover}
+        alt={article.title}
+        ariane={
+          <Breadcrumbs
+            tone="dark"
+            className="max-lg:[&_ol]:justify-center [&_[aria-current]]:line-clamp-1"
+            items={[
+              { name: 'Accueil', path: '/' },
+              { name: 'Conseils', path: '/conseils' },
+              { name: article.title, path: `/conseils/${article.slug}` },
+            ]}
+          />
+        }
+      />
+
+      <article className="container-site py-12 md:py-16">
+        <div className="prose-content article-prose mx-auto max-w-3xl [&>h2:first-child]:mt-0">
+          <MDXRemote source={debut} components={mdxComponents} options={mdxOptions} />
+        </div>
+        <FormulaireArticle slug={article.slug} titre={article.title} />
+        {suite && (
+          <div className="prose-content article-prose mx-auto max-w-3xl [&>h2:first-child]:mt-0">
+            <MDXRemote source={suite} components={mdxComponents} options={mdxOptions} />
+          </div>
+        )}
+
+        {linked.length > 0 && (
+          <nav aria-label="Nos services liés" className="mx-auto mt-12 max-w-3xl rounded-card bg-light p-6">
+            <h2 className="text-lg font-bold">Nos services liés</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {linked.map((s) => (
+                <li key={s.slug}>
+                  <Link
+                    href={`/services/${s.slug}`}
+                    className="inline-flex rounded-[3px] border border-slate-300 bg-white px-3 py-1.5 text-sm hover:border-primary hover:text-primary"
+                  >
+                    {s.navTitle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </article>
+
+      <Faq items={article.faq} />
+      <ALireAussi related={related} />
+      <CtaBanner />
+    </>
+  )
+}
+
+function ALireAussi({ related }: { related: ReturnType<typeof getRelatedConseils> }) {
+  if (related.length === 0) return null
+  return (
         <section className="border-t border-slate-100" aria-labelledby="a-lire-aussi">
           <div className="container-site section">
             <div className="mx-auto max-w-5xl">
@@ -199,9 +311,5 @@ export default function ArticlePage({ params }: { params: { slug: string } }) {
             </div>
           </div>
         </section>
-      )}
-
-      <CtaBanner />
-    </>
   )
 }
